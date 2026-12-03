@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # 3.3 is what action.yml installs; 4.0 is the dev version.
+        ruby: ["3.3", "4.0"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler-cache: true
+      - run: bundle exec rspec
+      - run: bundle exec rubocop
+
+  smoke:
+    # Run the action against this repository's own open pull requests, without comments.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: gitconf
+        uses: ./
+        with:
+          comment: "false"
+      - run: echo "conflict-count=${{ steps.gitconf.outputs.conflict-count }}"

@@ -1,0 +1,61 @@
+name: "gitconf"
+description: "Find merge conflicts between open pull requests before they reach the base branch."
+author: "dmitrytrager"
+
+branding:
+  icon: "git-merge"
+  color: "orange"
+
+inputs:
+  github-token:
+    description: "Token to read pull requests and write comments."
+    required: false
+    default: ${{ github.token }}
+  base-branches:
+    description: "Comma-separated list of base branches to check. Empty means all."
+    required: false
+    default: ""
+  include-drafts:
+    description: "Also check draft pull requests."
+    required: false
+    default: "false"
+  comment:
+    description: "Add comments to pull requests. If false, write only the job summary."
+    required: false
+    default: "true"
+  fail-on-conflict:
+    description: "Fail the job if there is at least one conflict."
+    required: false
+    default: "false"
+  ruby-version:
+    description: "Ruby version for ruby/setup-ruby. Set to 'none' to use the Ruby that is already on the runner."
+    required: false
+    default: "3.3"
+
+outputs:
+  conflict-count:
+    description: "Number of conflicting pairs."
+    value: ${{ steps.check.outputs.conflict-count }}
+  report:
+    description: "JSON list of conflicting pairs and their files."
+    value: ${{ steps.check.outputs.report }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Ruby
+      if: inputs.ruby-version != 'none'
+      uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: ${{ inputs.ruby-version }}
+
+    - name: Check pull requests for conflicts
+      id: check
+      shell: bash
+      run: ruby "$GITHUB_ACTION_PATH/bin/gitconf"
+      env:
+        GITCONF_GITHUB_TOKEN: ${{ inputs.github-token }}
+        GITCONF_BASE_BRANCHES: ${{ inputs.base-branches }}
+        GITCONF_INCLUDE_DRAFTS: ${{ inputs.include-drafts }}
+        GITCONF_COMMENT: ${{ inputs.comment }}
+        GITCONF_FAIL_ON_CONFLICT: ${{ inputs.fail-on-conflict }}

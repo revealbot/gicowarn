@@ -1,0 +1,5 @@
+/.bundle/
+/vendor/
+.mutineer/
+.mutineer.yml
+.rspec_status

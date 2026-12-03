@@ -1,0 +1,35 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Entry point.
+#   GitHub mode: gitconf                         (inputs come from GITCONF_* environment variables)
+#   Local mode:  gitconf --local REF REF [REF...]
+
+require_relative "../lib/gitconf"
+
+USAGE = <<~TEXT
+  Usage:
+    gitconf                            Run in GitHub Actions (reads GITCONF_* variables)
+    gitconf --local REF REF [REF...]   Test-merge every pair of local refs
+TEXT
+
+case ARGV.first
+when "-h", "--help"
+  puts USAGE
+  exit 0
+when "--local"
+  checker = Gitconf::PairChecker.new(runner: Gitconf::CommandRunner.new)
+  exit Gitconf::LocalRun.new(checker: checker).call(ARGV.drop(1))
+when nil
+  log = Gitconf::WorkflowLog.new
+  begin
+    config = Gitconf::ActionConfig.from_env(ENV)
+    exit Gitconf::ActionRun.build(config, log: log).call
+  rescue Gitconf::ActionConfig::Error, Gitconf::RefFetcher::FetchError, Gitconf::GithubClient::Error => e
+    log.error(e.message)
+    exit 2
+  end
+else
+  warn USAGE
+  exit 2
+end
