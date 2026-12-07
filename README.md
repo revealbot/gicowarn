@@ -1,4 +1,4 @@
-# gitconf
+# gicowarn
 
 Find merge conflicts between open pull requests **before** they reach the base branch.
 
@@ -11,7 +11,7 @@ Then the second author must resolve the conflict at the last moment, often durin
 
 ## Solution
 
-`gitconf` is a GitHub Action. It runs on a schedule (for example, every hour) and does these steps:
+`gicowarn` is a GitHub Action. It runs on a schedule (for example, every hour) and does these steps:
 
 1. Get the list of open pull requests.
 2. Put the pull requests into groups by base branch. Two pull requests can conflict only if they go into the same base branch.
@@ -28,10 +28,10 @@ Then the second author must resolve the conflict at the last moment, often durin
 
 ## Usage
 
-Add `.github/workflows/gitconf.yml` to your repository:
+Add `.github/workflows/gicowarn.yml` to your repository:
 
 ```yaml
-name: gitconf
+name: gicowarn
 
 on:
   schedule:
@@ -45,7 +45,7 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: gitconf
+  group: gicowarn
   cancel-in-progress: true
 
 jobs:
@@ -81,7 +81,7 @@ jobs:
 
 ## Example comment
 
-> **gitconf:** this pull request conflicts with other open pull requests.
+> **gicowarn:** this pull request conflicts with other open pull requests.
 >
 > | Pull request | Files |
 > |---|---|
@@ -97,7 +97,7 @@ The comment has no timestamp. So when nothing changes, the text is the same and 
 You can run the check on your machine without GitHub. Run it inside the repository that you want to check:
 
 ```sh
-ruby path/to/gitconf/bin/gitconf --local origin/branch-a origin/branch-b origin/branch-c
+ruby path/to/gicowarn/bin/gicowarn --local origin/branch-a origin/branch-b origin/branch-c
 ```
 
 Example output:
@@ -120,7 +120,7 @@ Exit codes: `0` no conflicts, `1` conflicts, `2` a pair could not be checked or 
 
 ## Limits
 
-- `gitconf` finds **text** conflicts only. It does not find **semantic** conflicts: for example, branch A renames a method and branch B adds a new call to the old name. Each branch builds alone, but the merged code fails. To find these, use a merge queue.
+- `gicowarn` finds **text** conflicts only. It does not find **semantic** conflicts: for example, branch A renames a method and branch B adds a new call to the old name. Each branch builds alone, but the merged code fails. To find these, use a merge queue.
 - The number of test merges grows as N×(N−1)/2 per base branch. For 50 open pull requests, this is 1225 merges. Each merge is in memory and fast, so this is usually acceptable.
 - For pull requests from forks, the default `GITHUB_TOKEN` on a `schedule` run can write comments. On a `pull_request` run from a fork it cannot. For this reason, the recommended triggers are `schedule` and `push`.
 
@@ -138,8 +138,8 @@ Design decisions are in [`docs/adr/`](docs/adr/).
 
 ```
 action.yml                     # composite action definition
-bin/gitconf                    # entry point (GitHub mode and --local mode)
-lib/gitconf/
+bin/gicowarn                    # entry point (GitHub mode and --local mode)
+lib/gicowarn/
   action_run.rb                # connects all parts in GitHub mode
   pull_request_collector.rb    # open pull requests → eligible list + pairs
   pull_request_source.rb       # reads open pull requests from the GitHub API

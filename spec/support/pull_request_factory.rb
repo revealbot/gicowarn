@@ -2,7 +2,7 @@
 
 module PullRequestFactory
   def build_pull_request(number, base_branch: "main", draft: false, title: "PR #{number}", head_sha: "sha#{number}")
-    Gitconf::PullRequest.new(
+    Gicowarn::PullRequest.new(
       number: number,
       title: title,
       base_branch: base_branch,

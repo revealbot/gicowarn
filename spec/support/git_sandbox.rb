@@ -9,7 +9,7 @@ class GitSandbox
   attr_reader :path
 
   def self.open
-    Dir.mktmpdir("gitconf-spec") do |dir|
+    Dir.mktmpdir("gicowarn-spec") do |dir|
       sandbox = new(dir)
       sandbox.init
       yield sandbox

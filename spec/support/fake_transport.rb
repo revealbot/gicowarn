@@ -13,7 +13,7 @@ class FakeTransport
 
   def respond(status: 200, body: nil, headers: {})
     text = body.nil? || body.is_a?(String) ? body.to_s : JSON.generate(body)
-    @responses << Gitconf::HttpResponse.new(status: status, headers: headers, body: text)
+    @responses << Gicowarn::HttpResponse.new(status: status, headers: headers, body: text)
     self
   end
 

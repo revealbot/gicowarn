@@ -1,4 +1,4 @@
-name: "gitconf"
+name: "gicowarn"
 description: "Find merge conflicts between open pull requests before they reach the base branch."
 author: "dmitrytrager"
 
@@ -52,10 +52,10 @@ runs:
     - name: Check pull requests for conflicts
       id: check
       shell: bash
-      run: ruby "$GITHUB_ACTION_PATH/bin/gitconf"
+      run: ruby "$GITHUB_ACTION_PATH/bin/gicowarn"
       env:
-        GITCONF_GITHUB_TOKEN: ${{ inputs.github-token }}
-        GITCONF_BASE_BRANCHES: ${{ inputs.base-branches }}
-        GITCONF_INCLUDE_DRAFTS: ${{ inputs.include-drafts }}
-        GITCONF_COMMENT: ${{ inputs.comment }}
-        GITCONF_FAIL_ON_CONFLICT: ${{ inputs.fail-on-conflict }}
+        GICOWARN_GITHUB_TOKEN: ${{ inputs.github-token }}
+        GICOWARN_BASE_BRANCHES: ${{ inputs.base-branches }}
+        GICOWARN_INCLUDE_DRAFTS: ${{ inputs.include-drafts }}
+        GICOWARN_COMMENT: ${{ inputs.comment }}
+        GICOWARN_FAIL_ON_CONFLICT: ${{ inputs.fail-on-conflict }}

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative "../lib/gitconf"
+require_relative "../lib/gicowarn"
 Dir[File.join(__dir__, "support", "**", "*.rb")].each { |file| require file }
 
 RSpec.configure do |config|

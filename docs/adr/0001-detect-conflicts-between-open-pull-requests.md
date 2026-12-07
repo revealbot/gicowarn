@@ -43,14 +43,14 @@ Draft pull requests are skipped by default (input `include-drafts`).
 ### 3. Get pull request commits with one `git fetch`
 
 `actions/checkout` does not fetch pull request heads. We fetch them with explicit refspecs
-`+refs/pull/<n>/head:refs/gitconf/pull/<n>`, in batches of 100. We do not fetch `refs/pull/*`, because that
+`+refs/pull/<n>/head:refs/gicowarn/pull/<n>`, in batches of 100. We do not fetch `refs/pull/*`, because that
 includes all closed pull requests too. `merge-tree` then uses the head SHA from the API.
 
 The checkout must use `fetch-depth: 0`. A shallow clone has no merge base.
 
 ### 4. One comment per pull request
 
-The comment starts with the hidden marker `<!-- gitconf -->`. On each run, for each checked pull request:
+The comment starts with the hidden marker `<!-- gicowarn -->`. On each run, for each checked pull request:
 
 - conflicts and no comment → create a comment;
 - conflicts and a different comment → update it;
@@ -71,7 +71,7 @@ The comment has no timestamp. If it had one, the action would edit every comment
 ### 6. Composite action
 
 A composite action starts faster than a Docker action and is easy to read. `action.yml` passes the inputs to
-`bin/gitconf` as `GITCONF_*` environment variables.
+`bin/gicowarn` as `GICOWARN_*` environment variables.
 
 ### 7. Small classes with injected dependencies
 

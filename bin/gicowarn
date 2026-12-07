@@ -1,0 +1,35 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Entry point.
+#   GitHub mode: gicowarn                         (inputs come from GICOWARN_* environment variables)
+#   Local mode:  gicowarn --local REF REF [REF...]
+
+require_relative "../lib/gicowarn"
+
+USAGE = <<~TEXT
+  Usage:
+    gicowarn                            Run in GitHub Actions (reads GICOWARN_* variables)
+    gicowarn --local REF REF [REF...]   Test-merge every pair of local refs
+TEXT
+
+case ARGV.first
+when "-h", "--help"
+  puts USAGE
+  exit 0
+when "--local"
+  checker = Gicowarn::PairChecker.new(runner: Gicowarn::CommandRunner.new)
+  exit Gicowarn::LocalRun.new(checker: checker).call(ARGV.drop(1))
+when nil
+  log = Gicowarn::WorkflowLog.new
+  begin
+    config = Gicowarn::ActionConfig.from_env(ENV)
+    exit Gicowarn::ActionRun.build(config, log: log).call
+  rescue Gicowarn::ActionConfig::Error, Gicowarn::RefFetcher::FetchError, Gicowarn::GithubClient::Error => e
+    log.error(e.message)
+    exit 2
+  end
+else
+  warn USAGE
+  exit 2
+end

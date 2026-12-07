@@ -2,9 +2,9 @@
 
 # End-to-end: real git (origin with refs/pull/N/head, a clone, fetch, merge-tree), fake HTTP only.
 RSpec.describe "GitHub mode end to end" do # rubocop:disable RSpec/DescribeClass
-  let(:origin) { GitSandbox.new(Dir.mktmpdir("gitconf-origin")) }
-  let(:clone_path) { Dir.mktmpdir("gitconf-clone") }
-  let(:output_dir) { Dir.mktmpdir("gitconf-output") }
+  let(:origin) { GitSandbox.new(Dir.mktmpdir("gicowarn-origin")) }
+  let(:clone_path) { Dir.mktmpdir("gicowarn-clone") }
+  let(:output_dir) { Dir.mktmpdir("gicowarn-output") }
   let(:transport) { FakeTransport.new }
   let(:io) { StringIO.new }
   let(:heads) { {} }
@@ -43,15 +43,15 @@ RSpec.describe "GitHub mode end to end" do # rubocop:disable RSpec/DescribeClass
   end
 
   def config
-    Gitconf::ActionConfig.from_env(
-      "GITCONF_GITHUB_TOKEN" => "t", "GITHUB_REPOSITORY" => "acme/app",
+    Gicowarn::ActionConfig.from_env(
+      "GICOWARN_GITHUB_TOKEN" => "t", "GITHUB_REPOSITORY" => "acme/app",
       "GITHUB_OUTPUT" => File.join(output_dir, "output"), "GITHUB_STEP_SUMMARY" => File.join(output_dir, "summary")
     )
   end
 
   def run_action
-    Gitconf::ActionRun.build(config, log: Gitconf::WorkflowLog.new(io: io),
-                                     runner: Gitconf::CommandRunner.new(chdir: clone_path), transport: transport).call
+    Gicowarn::ActionRun.build(config, log: Gicowarn::WorkflowLog.new(io: io),
+                                      runner: Gicowarn::CommandRunner.new(chdir: clone_path), transport: transport).call
   end
 
   it "fetches pull request heads, finds the conflict and comments on both sides" do
